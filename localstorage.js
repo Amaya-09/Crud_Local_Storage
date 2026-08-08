@@ -205,3 +205,79 @@ d.addEventListener("DOMContentLoaded", function() {
     mostrarDatos();
 });
 
+// ========================================
+// EXPORTAR LISTADO DE PEDIDOS A PDF
+// ========================================
+
+let btnPDF = d.querySelector(".btn-pdf");
+
+btnPDF.addEventListener("click", () => {
+
+    // Obtener los pedidos guardados
+    let pedidos = JSON.parse(
+        localStorage.getItem("listadoPedidos")
+    );
+
+    // Verificar si existen pedidos
+    if (pedidos == null || pedidos.length === 0) {
+        alert("No hay pedidos para exportar");
+        return;
+    }
+
+    // Crear PDF
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF("landscape");
+
+    // Título
+    doc.setFontSize(18);
+    doc.text("Listado de Pedidos", 14, 15);
+
+    // Fecha
+    doc.setFontSize(10);
+    doc.text(
+        "Fecha: " + new Date().toLocaleDateString(),
+        14,
+        22
+    );
+
+    // Preparar datos
+    let filas = pedidos.map((p, indice) => [
+        indice + 1,
+        p.cliente,
+        p.producto,
+        p.precio,
+        p.observacion
+    ]);
+
+    // Crear tabla
+    doc.autoTable({
+        startY: 28,
+
+        head: [
+            [
+                "#",
+                "Cliente",
+                "Producto",
+                "Precio",
+                "Descripción"
+            ]
+        ],
+
+        body: filas,
+
+        theme: "striped",
+
+        headStyles: {
+            fillColor: [13, 110, 253],
+            textColor: [255, 255, 255]
+        },
+
+        styles: {
+            fontSize: 9,
+            cellPadding: 3
+        }
+    });
+
+    // Descargar PDF
+    doc.save("listado-pedidos.pdf");
+});
